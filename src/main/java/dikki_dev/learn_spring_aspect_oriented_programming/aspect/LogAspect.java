@@ -54,8 +54,7 @@ public class LogAspect {
     // Artinya kita akan membuat rules, mengeksekusi sesuatu di mana targetnya adalah semua method yang ada di "HelloService" Class
     // Class tersebut juga harus merupakan Bean / Component
     @Pointcut("target(dikki_dev.learn_spring_aspect_oriented_programming.service.HelloService)")
-    public void helloServiceMethod(){ // Nama Method adalah nama "Pointcut" nya, saat menggunakan Advice, kita wajib menyebutkan nama methodnya
-    }
+    public void helloServiceMethod(){} // Membuat nama "Pointcut"
 
     @Before("helloServiceMethod()") // Sebutkan nama "Pointcut" yang sudah di buat sebelumnya
     public void beforeHelloServiceMethod(JoinPoint joinPoint){
@@ -64,5 +63,39 @@ public class LogAspect {
         String className = joinPoint.getTarget().getClass().getName(); // Mengambil full package location Class dari JoinPoint params
         String methodName = joinPoint.getSignature().getName(); // Mengambil methodName dari JoinPoint params
         log.info("Call from Advice {}.{}()", className, methodName);
+    }
+
+    /*
+        -- Point Expression Format --
+        *Bisa menggunakan Regex (beberapa contoh ada di bawah)
+
+        a. Non Execution
+        - within(com.xyz.service.*)                                             : Semua method di Bean package "service"
+        - within(com.xyz.service..*)                                            : Semua method di Bean package "service" dan sub-package nya
+        - target(com.xyz.service.ClassName)                                     : Semua method di Bean ClassName
+        - args(java.lang.String, java.lang.String)                              : Semua method di Bean yang memiliki 2 Parameter String
+        - @target(org.springframework.transaction.annotation.Transactional)     : Semua method yang memiliki '@Transactional' Annotation
+        - bean(traceService)                                                    : Semua method di Bean dengan nama traceService
+        - bean(*Service)                                                        : Semua method di Bean dengan akhiran Service
+
+
+        b. Execution
+        - Format khusus: execution(modifier-pattern type-pattern.method-pattern(param-pattern) throws-pattern)
+        - execution(public **(..))                                              : Semua method di Bean yang public
+        - execution(* set*(..))                                                 : Semua method dengan prefix set
+        - execution(* com.xyz.service.AccountService.*(..))                     : Semua method di class AccountService
+        - execution(* com.xyz.service.*.*(..))                                  : Semua method di package "service"
+        - execution(* com.xyz.service..*.*(..))                                 : Semua method di package "service" dan sub-package nya
+
+     */
+
+    // Membuat PointCut dengan kondisi mengambil semua function yang ada di package tersebut dengan params(String) 1x saja tidak peduli "public" atau "private"
+    @Pointcut("execution(* dikki_dev.learn_spring_aspect_oriented_programming.service.HelloService.*(java.lang.String))")
+    public void pointCutHelloServiceWithStringParam(){}
+
+    @Before("pointCutHelloServiceWithStringParam()")
+    public void logStringParameter(JoinPoint joinPoint){
+        String value = (String) joinPoint.getArgs()[0]; // Mengambil params String pertama yang digunakan saat method dipanggil
+        log.info("Execute method with paramter: {}", value);
     }
 }
