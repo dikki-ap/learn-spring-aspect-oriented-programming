@@ -1,6 +1,7 @@
 package dikki_dev.learn_spring_aspect_oriented_programming.aspect;
 
 import lombok.extern.slf4j.Slf4j;
+import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Before;
 import org.aspectj.lang.annotation.Pointcut;
@@ -57,7 +58,11 @@ public class LogAspect {
     }
 
     @Before("helloServiceMethod()") // Sebutkan nama "Pointcut" yang sudah di buat sebelumnya
-    public void beforeHelloServiceMethod(){
+    public void beforeHelloServiceMethod(JoinPoint joinPoint){
         log.info("Before HelloService Method"); // Akan print log sebelum semua method di "HelloService" di eksekusi
+
+        String className = joinPoint.getTarget().getClass().getName(); // Mengambil full package location Class dari JoinPoint params
+        String methodName = joinPoint.getSignature().getName(); // Mengambil methodName dari JoinPoint params
+        log.info("Call from Advice {}.{}()", className, methodName);
     }
 }
