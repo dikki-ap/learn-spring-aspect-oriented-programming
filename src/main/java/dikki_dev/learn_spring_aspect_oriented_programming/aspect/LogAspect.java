@@ -96,7 +96,7 @@ public class LogAspect {
     @Before("pointCutHelloServiceWithStringParam()")
     public void logStringParameter(JoinPoint joinPoint){
         String value = (String) joinPoint.getArgs()[0]; // Mengambil params String pertama yang digunakan saat method dipanggil
-        log.info("Execute method with paramter: {}", value);
+        log.info("Execute method with parameter: {}", value);
     }
 
 
@@ -120,5 +120,13 @@ public class LogAspect {
     @Before("pointCutForPublicMethodOnServicePackage()")
     public void logAllForPublicMethodOnServicePackage(){
         log.info("Log for All public service method on 'service' package");
+    }
+
+    // -- Passing Parameter with "args(value)" from Advice --
+    // Menggunakan "args(value)" atau bisa "args(value1, value2)" jika lebih dari 1 params
+    // Jadi tanpa menggunakan "JoinPoint" lagi dan bisa langsung mengambil params yang dikirimkan
+    @Before("pointCutHelloServiceWithStringParam() && args(name)")
+    public void logStringParameterWithPassingParamsFromAdvice(String name){
+        log.info("Execute method with parameter (args from Advice): {}", name);
     }
 }
