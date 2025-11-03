@@ -98,4 +98,27 @@ public class LogAspect {
         String value = (String) joinPoint.getArgs()[0]; // Mengambil params String pertama yang digunakan saat method dipanggil
         log.info("Execute method with paramter: {}", value);
     }
+
+
+    // -- Multiple Point Cut (menggabungkan banyak Pointcut ke dalam 1 Pointcut) --
+    // Membuat Pointcut khusus untuk "service" package
+    @Pointcut("execution(* dikki_dev.learn_spring_aspect_oriented_programming.service.*.*(..))")
+    public void pointCutServicePackage(){}
+
+    // Membuat Pointcut khusus untuk Bean yang akhirannya "Service"
+    @Pointcut("bean(*Service)")
+    public void pointCutServiceBean(){}
+
+    // Membuat Pointcut khusus untuk public method
+    @Pointcut("execution(public * *(..))")
+    public void pointCutPublicMethod(){}
+
+    // Menggabungkan semua pointCut dengan tanda "&&"
+    @Pointcut("pointCutServicePackage() && pointCutServiceBean() && pointCutPublicMethod()")
+    public void pointCutForPublicMethodOnServicePackage(){}
+
+    @Before("pointCutForPublicMethodOnServicePackage()")
+    public void logAllForPublicMethodOnServicePackage(){
+        log.info("Log for All public service method on 'service' package");
+    }
 }
